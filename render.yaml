@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: 1sf-website
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: NODE_ENV
+        value: production
+      - key: LOGIN_USER
+        sync: false
+      - key: LOGIN_PASS
+        sync: false
