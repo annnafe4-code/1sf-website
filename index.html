@@ -18,6 +18,13 @@
   }
   h1 { color: #0f2027; text-align: center; margin-bottom: 8px; font-size: 23px; }
   .subtitle { text-align: center; color: #777; font-size: 13px; margin-bottom: 22px; }
+  .stats { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .stat-box {
+    flex: 1; min-width: 100px; padding: 12px; border-radius: 10px;
+    background: #f4f7fb; text-align: center; border: 1px solid #e0e8f0;
+  }
+  .stat-box .num { font-size: 20px; font-weight: 800; color: #203a43; }
+  .stat-box .label { font-size: 11px; color: #777; margin-top: 4px; }
   .url-box { display: flex; gap: 10px; margin-bottom: 16px; }
   input[type="url"] {
     flex: 1; padding: 12px 16px; border: 2px solid #ddd; border-radius: 8px;
@@ -53,35 +60,64 @@
     width: 100%; height: 320px; border: 1px solid #ddd; border-radius: 8px;
     margin-top: 10px; display: none;
   }
-
-  .login-screen { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; background:radial-gradient(circle at top,#273b70,#080b18 65%); }
-  .login-card { width:min(420px,100%); padding:30px 24px; border:1px solid rgba(130,160,255,.35); border-radius:22px; background:rgba(12,18,38,.96); color:#fff; box-shadow:0 25px 80px #0009; animation:loginIn .65s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes loginIn { from { opacity:0; transform:translateY(28px) scale(.96) } to {opacity:1;transform:translateY(0) scale(1)} }
-  .login-card h2 { text-align:center; margin-bottom:8px; color:#a9c5ff; letter-spacing:2px; }
-  .login-card p { text-align:center; color:#aab4d0; font-size:13px; margin-bottom:22px; }
-  .login-card input { width:100%; padding:13px 14px; border-radius:10px; border:1px solid #44527a; background:#111a32; color:white; margin:7px 0; outline:none; }
-  .login-card button { width:100%; padding:13px; margin-top:12px; border:0; border-radius:10px; color:#081126; background:linear-gradient(90deg,#75e5ff,#a9a0ff); font-weight:800; cursor:pointer; }
-  #loginError { min-height:20px; margin:10px 0 0; color:#ff8c9b; font-size:13px; }
-  .creator-link { display:block; margin-top:17px; text-align:center; color:#9fc9ff; font-size:13px; text-decoration:none; }
-  .creator-link:hover { text-decoration:underline; }
-
+  .login-screen {
+    position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center;
+    justify-content: center; padding: 20px;
+    background: radial-gradient(circle at top, #273b70, #080b18 65%);
+  }
+  .login-card {
+    width: min(420px, 100%); padding: 30px 24px;
+    border: 1px solid rgba(130,160,255,.35); border-radius: 22px;
+    background: rgba(12,18,38,.96); color: #fff;
+    box-shadow: 0 25px 80px #0009;
+    animation: loginIn .65s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes loginIn {
+    from { opacity: 0; transform: translateY(28px) scale(.96) }
+    to { opacity: 1; transform: translateY(0) scale(1) }
+  }
+  .login-card h2 { text-align: center; margin-bottom: 8px; color: #a9c5ff; letter-spacing: 2px; }
+  .login-card p { text-align: center; color: #aab4d0; font-size: 13px; margin-bottom: 22px; }
+  .login-card input {
+    width: 100%; padding: 13px 14px; border-radius: 10px;
+    border: 1px solid #44527a; background: #111a32; color: white;
+    margin: 7px 0; outline: none;
+  }
+  .login-card button {
+    width: 100%; padding: 13px; margin-top: 12px; border: 0; border-radius: 10px;
+    color: #081126; background: linear-gradient(90deg, #75e5ff, #a9a0ff);
+    font-weight: 800; cursor: pointer;
+  }
+  #loginError { min-height: 20px; margin: 10px 0 0; color: #ff8c9b; font-size: 13px; }
+  .creator-link {
+    display: block; margin-top: 17px; text-align: center;
+    color: #9fc9ff; font-size: 13px; text-decoration: none;
+  }
+  .creator-link:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
+
 <div class="login-screen" id="loginScreen">
   <form class="login-card" id="loginForm">
     <h2>@1sf LOGIN</h2>
-    <p>ওয়েবসাইট ডাউনলোডার ব্যবহার করতে লগইন করুন</p>
-    <input id="loginUser" autocomplete="username" placeholder="ইউজারনেম" required>
+    <p>ওয়েবসাইট ডাউনলোডার ব্যবহার করতে পাসওয়ার্ড দিন</p>
     <input id="loginPass" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" required>
     <button type="submit" id="loginBtn">LOGIN</button>
     <div id="loginError"></div>
     <a class="creator-link" href="https://tiktok.com/@1sfgmer0" target="_blank" rel="noopener">তৈরিকারীর TikTok: @1sfgmer0 ↗</a>
   </form>
 </div>
+
 <div class="container" id="appContainer" style="display:none">
   <h1>🌐 ওয়েবসাইট ডাউনলোডার</h1>
   <p class="subtitle">যেকোনো ওয়েবসাইটের লিংক দিন → HTML বা ZIP ডাউনলোড করুন</p>
+
+  <div class="stats">
+    <div class="stat-box"><div class="num" id="statTotal">0</div><div class="label">Total Visitors</div></div>
+    <div class="stat-box"><div class="num" id="statToday">0</div><div class="label">Today Visitors</div></div>
+    <div class="stat-box"><div class="num" id="statOnline">0</div><div class="label">Online Now</div></div>
+  </div>
 
   <div class="url-box">
     <input type="url" id="urlInput" placeholder="https://electricityman.vercel.app/" autocomplete="off">
@@ -94,10 +130,9 @@
   </div>
 
   <div id="status"></div>
-  <div class="proxy-info" id="proxyInfo">লোকাল প্রক্সি (Port 8787) ব্যবহার হচ্ছে</div>
+  <div class="proxy-info" id="proxyInfo">Cloud Proxy ব্যবহার হচ্ছে</div>
   <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
 </div>
-
 
 <script>
 (async function () {
@@ -106,22 +141,74 @@
   const form = document.getElementById('loginForm');
   const error = document.getElementById('loginError');
   const btn = document.getElementById('loginBtn');
+
+  // 1) Server-এ সেশন থাকলে সরাসরি অ্যাপ দেখাও
   try {
     const r = await fetch('/session');
-    if (r.ok) { screen.style.display='none'; app.style.display='block'; }
+    if (r.ok) {
+      screen.style.display = 'none';
+      app.style.display = 'block';
+      loadStats();
+    }
   } catch (_) {}
+
+  // 2) ফর্ম সাবমিট
   form.addEventListener('submit', async (e) => {
-    e.preventDefault(); error.textContent=''; btn.disabled=true; btn.textContent='লগইন হচ্ছে...';
+    e.preventDefault();
+    error.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'লগইন হচ্ছে...';
+
+    const pass = document.getElementById('loginPass').value;
+
+    // Server চেষ্টা
+    let serverOk = false;
     try {
-      const r = await fetch('/login', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username:document.getElementById('loginUser').value, password:document.getElementById('loginPass').value})});
-      const data = await r.json();
-      if (!r.ok || !data.ok) throw new Error(data.message || 'ইউজারনেম বা পাসওয়ার্ড ভুল।');
-      screen.style.display='none'; app.style.display='block';
-    } catch (err) { error.textContent=err.message || 'সার্ভারের সাথে সংযোগ হয়নি।'; }
-    finally { btn.disabled=false; btn.textContent='LOGIN'; }
+      const r = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pass })
+      });
+
+      const ct = r.headers.get('content-type') || '';
+      if (ct.includes('application/json')) {
+        const data = await r.json();
+        if (r.ok && data.ok) serverOk = true;
+        else throw new Error(data.message || 'পাসওয়ার্ড ভুল।');
+      }
+    } catch (err) {
+      error.textContent = err.message || 'সার্ভারের সাথে সংযোগ হয়নি।';
+      btn.disabled = false;
+      btn.textContent = 'LOGIN';
+      return;
+    }
+
+    if (serverOk) {
+      screen.style.display = 'none';
+      app.style.display = 'block';
+      loadStats();
+    } else {
+      error.textContent = 'পাসওয়ার্ড ভুল।';
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'LOGIN';
   });
 })();
+
+async function loadStats() {
+  try {
+    const r = await fetch('/stats');
+    if (!r.ok) return;
+    const d = await r.json();
+    document.getElementById('statTotal').textContent = d.total;
+    document.getElementById('statToday').textContent = d.today;
+    document.getElementById('statOnline').textContent = d.online;
+  } catch {}
+}
+setInterval(() => {
+  if (document.getElementById('appContainer').style.display === 'block') loadStats();
+}, 15000);
 </script>
 
 <script>
@@ -129,7 +216,6 @@ const $ = id => document.getElementById(id);
 const urlInput = $('urlInput'), statusEl = $('status'), iframe = $('previewFrame');
 const previewBtn = $('previewBtn'), htmlBtn = $('htmlBtn'), zipBtn = $('zipBtn');
 
-// শুধুমাত্র আপনার লোকাল প্রক্সি সার্ভার ব্যবহার করা হবে
 const LOCAL_PROXY = '/proxy?url=';
 
 function setStatus(msg, type) { statusEl.textContent = msg; statusEl.className = type; }
@@ -149,7 +235,6 @@ function safeName(name) {
   return (name || 'file').replace(/[^a-z0-9\u0980-\u09FF\-_.]/gi, '_').slice(0, 60) || 'file';
 }
 
-/* ================= ফেচ ইঞ্জিন ================= */
 async function fetchViaProxy(url, type = 'text') {
   try {
     const res = await fetch(LOCAL_PROXY + encodeURIComponent(url));
@@ -157,19 +242,16 @@ async function fetchViaProxy(url, type = 'text') {
     return type === 'text' ? await res.text() : await res.blob();
   } catch (e) {
     if (e.message.includes('Failed to fetch')) {
-      throw new Error('লোকাল প্রক্সি সার্ভার বন্ধ! দয়া করে টার্মিনালে `node server.js` চালু করুন।');
+      throw new Error('সার্ভারের সাথে সংযোগ হয়নি!');
     }
     throw e;
   }
 }
 
-function explainError(err) {
-  return err.message;
-}
+function explainError(err) { return err.message; }
 
-/* ================= HTML ফেচ + ডাইনামিক সাইট চেক ================= */
 async function fetchHTML(url) {
-  setStatus('লোকাল সার্ভার থেকে ডেটা আনা হচ্ছে...', 'info');
+  setStatus('সার্ভার থেকে ডেটা আনা হচ্ছে...', 'info');
   const html = await fetchViaProxy(url, 'text');
   if (!html) throw new Error('ফাঁকা রেসপন্স পাওয়া গেছে।');
   return html;
@@ -182,7 +264,6 @@ function analyzeDynamic(html) {
   return { isSPA, textLen, thin: isSPA && textLen < 200 };
 }
 
-/* ================= প্রিভিউ ================= */
 async function previewSite() {
   const url = getCleanUrl(); if (!url) return;
   previewBtn.disabled = true;
@@ -200,7 +281,6 @@ async function previewSite() {
   } finally { previewBtn.disabled = false; }
 }
 
-/* ================= HTML ডাউনলোড ================= */
 async function downloadHTML() {
   const url = getCleanUrl(); if (!url) return;
   htmlBtn.disabled = true;
@@ -208,14 +288,12 @@ async function downloadHTML() {
   try {
     let html = await fetchHTML(url);
     const info = analyzeDynamic(html);
-
     if (!/<base\s/i.test(html)) {
       html = html.replace(/<head([^>]*)>/i, `<head$1><base href="${url}">`);
     }
     triggerDownload(new Blob([html], { type: 'text/html;charset=utf-8' }), safeName(getSiteName(url)) + '.html');
-
     if (info.thin) {
-      setStatus('HTML ডাউনলোড হয়েছে, কিন্তু সাইটটি ডাইনামিক (JS দিয়ে রেন্ডার হয়) — ফাইলে কনটেন্ট কম থাকতে পারে। সম্পূর্ণ কোড ডাউনলোড সম্ভব নয়; ZIP চেষ্টা করুন।', 'warn');
+      setStatus('HTML ডাউনলোড হয়েছে, কিন্তু সাইটটি ডাইনামিক (JS দিয়ে রেন্ডার হয়) — ফাইলে কনটেন্ট কম থাকতে পারে। ZIP চেষ্টা করুন।', 'warn');
     } else {
       setStatus('HTML ফাইল ডাউনলোড হয়েছে ✅', 'success');
     }
@@ -227,7 +305,6 @@ async function downloadHTML() {
   }
 }
 
-/* ================= ZIP ডাউনলোড ================= */
 const MAX_RESOURCES = 80;
 const CONCURRENCY = 5;
 
@@ -243,7 +320,6 @@ async function downloadZIP() {
   const url = getCleanUrl(); if (!url) return;
   zipBtn.disabled = true;
   zipBtn.innerHTML = '<span class="loader"></span> ZIP...';
-
   try {
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
     const html = await fetchHTML(url);
@@ -252,7 +328,6 @@ async function downloadZIP() {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     doc.querySelectorAll('base').forEach(b => b.remove());
 
-    // রিসোর্স সংগ্রহ
     const targets = [];
     const seen = new Map();
     const collect = (el, attr) => {
@@ -270,8 +345,7 @@ async function downloadZIP() {
 
     const uniqueUrls = [...new Set(targets.map(t => t.abs))].slice(0, MAX_RESOURCES);
     const zip = new JSZip();
-    let ok = 0, failed = 0, done = 0;
-    let counter = 0;
+    let ok = 0, failed = 0, done = 0, counter = 0;
 
     async function processResource(abs) {
       const pathname = new URL(abs).pathname;
@@ -280,7 +354,6 @@ async function downloadZIP() {
       const folder = folderFor(pathname, el.tagName);
       const base = safeName(pathname.split('/').pop() || 'file');
       const local = `${folder}/${++counter}_${base}`;
-      
       try {
         if (isCSS) {
           let css = await fetchViaProxy(abs, 'text');
@@ -294,7 +367,7 @@ async function downloadZIP() {
               const rLocal = `${folderFor(rp)}/${++counter}_${safeName(rp.split('/').pop())}`;
               zip.file(rLocal, blob);
               css = css.split(r).join('../' + rLocal);
-            } catch { /* CSS-এর ভেতরের একটি ফাইল ফেইল করলে এড়িয়ে যাও */ }
+            } catch {}
           }
           zip.file(local, css);
         } else {
@@ -302,9 +375,8 @@ async function downloadZIP() {
         }
         seen.set(abs, local);
         ok++;
-      } catch (e) {
-        failed++;
-      } finally {
+      } catch (e) { failed++; }
+      finally {
         done++;
         setStatus(`রিসোর্স ডাউনলোড: ${done}/${uniqueUrls.length} (সফল ${ok}, ব্যর্থ ${failed})`, 'info');
       }
@@ -333,7 +405,7 @@ async function downloadZIP() {
     let msg = `ZIP ডাউনলোড সম্পন্ন ✅ (${ok}টি রিসোর্স সফল, ${failed}টি ব্যর্থ)`;
     let type = failed ? 'warn' : 'success';
     if (info.isSPA) {
-      msg += '\n⚠ সাইটটি Next.js/React — অফলাইনে JS ঠিকমতো না-ও চলতে পারে। সম্পূর্ণ কোড ডাউনলোড সম্ভব নয়; original.html-এ আসল HTML রাখা আছে।';
+      msg += '\n⚠ সাইটটি Next.js/React — অফলাইনে JS ঠিকমতো না-ও চলতে পারে।';
       type = 'warn';
     }
     setStatus(msg, type);
@@ -345,7 +417,6 @@ async function downloadZIP() {
   }
 }
 
-/* ================= হেল্পার ================= */
 function triggerDownload(blob, filename) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

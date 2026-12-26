@@ -11,7 +11,5 @@ services:
         value: 20
       - key: NODE_ENV
         value: production
-      - key: LOGIN_USER
-        sync: false
       - key: LOGIN_PASS
         sync: false
