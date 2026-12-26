@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>@1sf — ওয়েবসাইট ডাউনলোডার</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh; display: flex; justify-content: center;
+    align-items: flex-start; padding: 40px 20px;
+  }
+  .container {
+    background: #fff; border-radius: 16px; padding: 30px;
+    max-width: 650px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  h1 { color: #0f2027; text-align: center; margin-bottom: 8px; font-size: 23px; }
+  .subtitle { text-align: center; color: #777; font-size: 13px; margin-bottom: 22px; }
+  .url-box { display: flex; gap: 10px; margin-bottom: 16px; }
+  input[type="url"] {
+    flex: 1; padding: 12px 16px; border: 2px solid #ddd; border-radius: 8px;
+    font-size: 15px; outline: none; transition: border 0.3s;
+  }
+  input[type="url"]:focus { border-color: #2c5364; }
+  .action-row { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .action-row button {
+    flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px;
+    cursor: pointer; font-weight: bold; color: #fff; min-width: 140px;
+  }
+  .action-row button:hover { opacity: 0.9; }
+  .action-row button:disabled { background: #ccc !important; cursor: not-allowed; }
+  .btn-preview { background: #546e7a; }
+  .btn-html    { background: #43a047; }
+  .btn-zip     { background: #fb8c00; }
+  #status {
+    padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;
+    display: none; text-align: center; line-height: 1.6; white-space: pre-line;
+  }
+  #status.info    { background: #e3f2fd; color: #1565c0; display: block; }
+  #status.success { background: #e8f5e9; color: #2e7d32; display: block; }
+  #status.warn    { background: #fff8e1; color: #8d6e00; display: block; }
+  #status.error   { background: #ffebee; color: #c62828; display: block; }
+  .proxy-info { font-size: 12px; color: #888; text-align: center; margin-bottom: 10px; }
+  .loader {
+    border: 3px solid rgba(255,255,255,0.4); border-top: 3px solid #fff;
+    border-radius: 50%; width: 14px; height: 14px; animation: spin 0.8s linear infinite;
+    display: inline-block; vertical-align: middle; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  iframe {
+    width: 100%; height: 320px; border: 1px solid #ddd; border-radius: 8px;
+    margin-top: 10px; display: none;
+  }
+
+  .login-screen { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; background:radial-gradient(circle at top,#273b70,#080b18 65%); }
+  .login-card { width:min(420px,100%); padding:30px 24px; border:1px solid rgba(130,160,255,.35); border-radius:22px; background:rgba(12,18,38,.96); color:#fff; box-shadow:0 25px 80px #0009; animation:loginIn .65s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes loginIn { from { opacity:0; transform:translateY(28px) scale(.96) } to {opacity:1;transform:translateY(0) scale(1)} }
+  .login-card h2 { text-align:center; margin-bottom:8px; color:#a9c5ff; letter-spacing:2px; }
+  .login-card p { text-align:center; color:#aab4d0; font-size:13px; margin-bottom:22px; }
+  .login-card input { width:100%; padding:13px 14px; border-radius:10px; border:1px solid #44527a; background:#111a32; color:white; margin:7px 0; outline:none; }
+  .login-card button { width:100%; padding:13px; margin-top:12px; border:0; border-radius:10px; color:#081126; background:linear-gradient(90deg,#75e5ff,#a9a0ff); font-weight:800; cursor:pointer; }
+  #loginError { min-height:20px; margin:10px 0 0; color:#ff8c9b; font-size:13px; }
+  .creator-link { display:block; margin-top:17px; text-align:center; color:#9fc9ff; font-size:13px; text-decoration:none; }
+  .creator-link:hover { text-decoration:underline; }
+
+</style>
+</head>
+<body>
+<div class="login-screen" id="loginScreen">
+  <form class="login-card" id="loginForm">
+    <h2>@1sf LOGIN</h2>
+    <p>ওয়েবসাইট ডাউনলোডার ব্যবহার করতে লগইন করুন</p>
+    <input id="loginUser" autocomplete="username" placeholder="ইউজারনেম" required>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" required>
+    <button type="submit" id="loginBtn">LOGIN</button>
+    <div id="loginError"></div>
+    <a class="creator-link" href="https://tiktok.com/@1sfgmer0" target="_blank" rel="noopener">তৈরিকারীর TikTok: @1sfgmer0 ↗</a>
+  </form>
+</div>
+<div class="container" id="appContainer" style="display:none">
+  <h1>🌐 ওয়েবসাইট ডাউনলোডার</h1>
+  <p class="subtitle">যেকোনো ওয়েবসাইটের লিংক দিন → HTML বা ZIP ডাউনলোড করুন</p>
+
+  <div class="url-box">
+    <input type="url" id="urlInput" placeholder="https://electricityman.vercel.app/" autocomplete="off">
+  </div>
+
+  <div class="action-row">
+    <button class="btn-preview" id="previewBtn">👁 প্রিভিউ</button>
+    <button class="btn-html" id="htmlBtn">⬇ HTML ডাউনলোড</button>
+    <button class="btn-zip" id="zipBtn">📦 ZIP ডাউনলোড</button>
+  </div>
+
+  <div id="status"></div>
+  <div class="proxy-info" id="proxyInfo">লোকাল প্রক্সি (Port 8787) ব্যবহার হচ্ছে</div>
+  <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+</div>
+
+
+<script>
+(async function () {
+  const screen = document.getElementById('loginScreen');
+  const app = document.getElementById('appContainer');
+  const form = document.getElementById('loginForm');
+  const error = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+  try {
+    const r = await fetch('/session');
+    if (r.ok) { screen.style.display='none'; app.style.display='block'; }
+  } catch (_) {}
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); error.textContent=''; btn.disabled=true; btn.textContent='লগইন হচ্ছে...';
+    try {
+      const r = await fetch('/login', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({username:document.getElementById('loginUser').value, password:document.getElementById('loginPass').value})});
+      const data = await r.json();
+      if (!r.ok || !data.ok) throw new Error(data.message || 'ইউজারনেম বা পাসওয়ার্ড ভুল।');
+      screen.style.display='none'; app.style.display='block';
+    } catch (err) { error.textContent=err.message || 'সার্ভারের সাথে সংযোগ হয়নি।'; }
+    finally { btn.disabled=false; btn.textContent='LOGIN'; }
+  });
+})();
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+const urlInput = $('urlInput'), statusEl = $('status'), iframe = $('previewFrame');
+const previewBtn = $('previewBtn'), htmlBtn = $('htmlBtn'), zipBtn = $('zipBtn');
+
+// শুধুমাত্র আপনার লোকাল প্রক্সি সার্ভার ব্যবহার করা হবে
+const LOCAL_PROXY = '/proxy?url=';
+
+function setStatus(msg, type) { statusEl.textContent = msg; statusEl.className = type; }
+
+function getCleanUrl() {
+  let u = urlInput.value.trim();
+  if (!u) { setStatus('অনুগ্রহ করে একটি লিংক দিন!', 'error'); return null; }
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  try { new URL(u); } catch { setStatus('লিংকটি সঠিক নয়!', 'error'); return null; }
+  return u;
+}
+
+function getSiteName(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'site'; }
+}
+function safeName(name) {
+  return (name || 'file').replace(/[^a-z0-9\u0980-\u09FF\-_.]/gi, '_').slice(0, 60) || 'file';
+}
+
+/* ================= ফেচ ইঞ্জিন ================= */
+async function fetchViaProxy(url, type = 'text') {
+  try {
+    const res = await fetch(LOCAL_PROXY + encodeURIComponent(url));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return type === 'text' ? await res.text() : await res.blob();
+  } catch (e) {
+    if (e.message.includes('Failed to fetch')) {
+      throw new Error('লোকাল প্রক্সি সার্ভার বন্ধ! দয়া করে টার্মিনালে `node server.js` চালু করুন।');
+    }
+    throw e;
+  }
+}
+
+function explainError(err) {
+  return err.message;
+}
+
+/* ================= HTML ফেচ + ডাইনামিক সাইট চেক ================= */
+async function fetchHTML(url) {
+  setStatus('লোকাল সার্ভার থেকে ডেটা আনা হচ্ছে...', 'info');
+  const html = await fetchViaProxy(url, 'text');
+  if (!html) throw new Error('ফাঁকা রেসপন্স পাওয়া গেছে।');
+  return html;
+}
+
+function analyzeDynamic(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const textLen = (doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ').trim().length;
+  const isSPA = /__next|_next\/static|id=["']root["']|id=["']__nuxt["']|id=["']app["']/i.test(html);
+  return { isSPA, textLen, thin: isSPA && textLen < 200 };
+}
+
+/* ================= প্রিভিউ ================= */
+async function previewSite() {
+  const url = getCleanUrl(); if (!url) return;
+  previewBtn.disabled = true;
+  try {
+    const html = await fetchHTML(url);
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('base').forEach(b => b.remove());
+    const base = doc.createElement('base'); base.href = url;
+    doc.head.prepend(base);
+    iframe.style.display = 'block';
+    iframe.srcdoc = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+    setStatus('প্রিভিউ লোড হয়েছে ✅', 'success');
+  } catch (err) {
+    setStatus('প্রিভিউ ব্যর্থ: ' + explainError(err), 'error');
+  } finally { previewBtn.disabled = false; }
+}
+
+/* ================= HTML ডাউনলোড ================= */
+async function downloadHTML() {
+  const url = getCleanUrl(); if (!url) return;
+  htmlBtn.disabled = true;
+  htmlBtn.innerHTML = '<span class="loader"></span> ফেচ...';
+  try {
+    let html = await fetchHTML(url);
+    const info = analyzeDynamic(html);
+
+    if (!/<base\s/i.test(html)) {
+      html = html.replace(/<head([^>]*)>/i, `<head$1><base href="${url}">`);
+    }
+    triggerDownload(new Blob([html], { type: 'text/html;charset=utf-8' }), safeName(getSiteName(url)) + '.html');
+
+    if (info.thin) {
+      setStatus('HTML ডাউনলোড হয়েছে, কিন্তু সাইটটি ডাইনামিক (JS দিয়ে রেন্ডার হয়) — ফাইলে কনটেন্ট কম থাকতে পারে। সম্পূর্ণ কোড ডাউনলোড সম্ভব নয়; ZIP চেষ্টা করুন।', 'warn');
+    } else {
+      setStatus('HTML ফাইল ডাউনলোড হয়েছে ✅', 'success');
+    }
+  } catch (err) {
+    setStatus('ডাউনলোড ব্যর্থ: ' + explainError(err), 'error');
+  } finally {
+    htmlBtn.disabled = false;
+    htmlBtn.textContent = '⬇ HTML ডাউনলোড';
+  }
+}
+
+/* ================= ZIP ডাউনলোড ================= */
+const MAX_RESOURCES = 80;
+const CONCURRENCY = 5;
+
+function folderFor(pathname, tagName) {
+  if (/\.css$/i.test(pathname)) return 'css';
+  if (/\.m?js$/i.test(pathname) || tagName === 'SCRIPT') return 'js';
+  if (/\.(woff2?|ttf|otf|eot)$/i.test(pathname)) return 'fonts';
+  if (/\.(png|jpe?g|gif|svg|webp|ico|avif)$/i.test(pathname)) return 'images';
+  return 'assets';
+}
+
+async function downloadZIP() {
+  const url = getCleanUrl(); if (!url) return;
+  zipBtn.disabled = true;
+  zipBtn.innerHTML = '<span class="loader"></span> ZIP...';
+
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+    const html = await fetchHTML(url);
+    const info = analyzeDynamic(html);
+    const baseUrl = new URL(url);
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('base').forEach(b => b.remove());
+
+    // রিসোর্স সংগ্রহ
+    const targets = [];
+    const seen = new Map();
+    const collect = (el, attr) => {
+      const raw = el.getAttribute(attr);
+      if (!raw || /^(data:|blob:|javascript:|#|mailto:|tel:)/i.test(raw)) return;
+      let abs; try { abs = new URL(raw, baseUrl).href; } catch { return; }
+      if (!/^https?:/i.test(abs)) return;
+      targets.push({ el, attr, abs });
+    };
+    doc.querySelectorAll('link[rel~="stylesheet"][href], link[rel~="icon"][href], link[rel~="preload"][href], link[rel~="apple-touch-icon"][href]')
+       .forEach(el => collect(el, 'href'));
+    doc.querySelectorAll('script[src]').forEach(el => collect(el, 'src'));
+    doc.querySelectorAll('img[src], source[src], video[poster]').forEach(el =>
+      collect(el, el.hasAttribute('src') ? 'src' : 'poster'));
+
+    const uniqueUrls = [...new Set(targets.map(t => t.abs))].slice(0, MAX_RESOURCES);
+    const zip = new JSZip();
+    let ok = 0, failed = 0, done = 0;
+    let counter = 0;
+
+    async function processResource(abs) {
+      const pathname = new URL(abs).pathname;
+      const isCSS = /\.css$/i.test(pathname);
+      const el = targets.find(t => t.abs === abs).el;
+      const folder = folderFor(pathname, el.tagName);
+      const base = safeName(pathname.split('/').pop() || 'file');
+      const local = `${folder}/${++counter}_${base}`;
+      
+      try {
+        if (isCSS) {
+          let css = await fetchViaProxy(abs, 'text');
+          const refs = [...css.matchAll(/url\(\s*['"]?([^'")]+?)['"]?\s*\)/gi)].map(m => m[1]);
+          for (const r of new Set(refs)) {
+            if (/^(data:|#)/i.test(r)) continue;
+            try {
+              const rAbs = new URL(r, abs).href;
+              const blob = await fetchViaProxy(rAbs, 'blob');
+              const rp = new URL(rAbs).pathname;
+              const rLocal = `${folderFor(rp)}/${++counter}_${safeName(rp.split('/').pop())}`;
+              zip.file(rLocal, blob);
+              css = css.split(r).join('../' + rLocal);
+            } catch { /* CSS-এর ভেতরের একটি ফাইল ফেইল করলে এড়িয়ে যাও */ }
+          }
+          zip.file(local, css);
+        } else {
+          zip.file(local, await fetchViaProxy(abs, 'blob'));
+        }
+        seen.set(abs, local);
+        ok++;
+      } catch (e) {
+        failed++;
+      } finally {
+        done++;
+        setStatus(`রিসোর্স ডাউনলোড: ${done}/${uniqueUrls.length} (সফল ${ok}, ব্যর্থ ${failed})`, 'info');
+      }
+    }
+
+    const queue = [...uniqueUrls];
+    await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
+      while (queue.length) await processResource(queue.shift());
+    }));
+
+    targets.forEach(t => {
+      const local = seen.get(t.abs);
+      if (local) {
+        t.el.setAttribute(t.attr, local);
+        t.el.removeAttribute('integrity');
+        t.el.removeAttribute('crossorigin');
+      }
+    });
+    zip.file('index.html', '<!DOCTYPE html>\n' + doc.documentElement.outerHTML);
+    zip.file('original.html', html);
+
+    setStatus('ZIP তৈরি হচ্ছে...', 'info');
+    const content = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    triggerDownload(content, safeName(getSiteName(url)) + '.zip');
+
+    let msg = `ZIP ডাউনলোড সম্পন্ন ✅ (${ok}টি রিসোর্স সফল, ${failed}টি ব্যর্থ)`;
+    let type = failed ? 'warn' : 'success';
+    if (info.isSPA) {
+      msg += '\n⚠ সাইটটি Next.js/React — অফলাইনে JS ঠিকমতো না-ও চলতে পারে। সম্পূর্ণ কোড ডাউনলোড সম্ভব নয়; original.html-এ আসল HTML রাখা আছে।';
+      type = 'warn';
+    }
+    setStatus(msg, type);
+  } catch (err) {
+    setStatus('ZIP ব্যর্থ: ' + explainError(err), 'error');
+  } finally {
+    zipBtn.disabled = false;
+    zipBtn.textContent = '📦 ZIP ডাউনলোড';
+  }
+}
+
+/* ================= হেল্পার ================= */
+function triggerDownload(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (window.JSZip) return resolve();
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve;
+    s.onerror = () => reject(new Error('JSZip লাইব্রেরি লোড হয়নি — ইন্টারনেট সংযোগ দেখুন'));
+    document.head.appendChild(s);
+  });
+}
+
+previewBtn.addEventListener('click', previewSite);
+htmlBtn.addEventListener('click', downloadHTML);
+zipBtn.addEventListener('click', downloadZIP);
+urlInput.addEventListener('keypress', e => { if (e.key === 'Enter') downloadHTML(); });
+</script>
+</body>
+</html>
